@@ -11,6 +11,9 @@ public record LivroDTO(
         Integer anoPublicacao,
         LocalDate dataAdicao,
         Integer quantidadeDisponivel,
+        Integer quantidadeTotal,
+        Integer disponivelParaEmprestimo,
+        Integer quantidadeReservada,
         Set<String> categorias
 ) {
 }

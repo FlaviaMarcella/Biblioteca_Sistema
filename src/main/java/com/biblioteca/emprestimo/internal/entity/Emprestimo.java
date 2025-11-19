@@ -2,6 +2,7 @@ package com.biblioteca.emprestimo.internal.entity;
 
 import com.biblioteca.livro.internal.entity.Livro;
 import com.biblioteca.usuario.internal.entity.Usuario;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
@@ -16,7 +17,7 @@ import java.time.LocalDate;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-@EqualsAndHashCode(exclude = "livros")
+@EqualsAndHashCode(exclude = {"livro", "usuario"})
 public class Emprestimo {
 
     @Id
@@ -24,11 +25,13 @@ public class Emprestimo {
     @Column(name = "id_emprestimo")
     private Long idEmprestimo;
 
+    @JsonIgnore
     @NotNull(message = "Usuário é obrigatório")
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_usuario", nullable = false)
     private Usuario usuario;
 
+    @JsonIgnore
     @NotNull(message = "Livro é obrigatório")
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_livro", nullable = false)

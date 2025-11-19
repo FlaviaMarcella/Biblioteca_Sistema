@@ -35,7 +35,7 @@ public class DataInitializer implements CommandLineRunner {
         Usuario admin = new Usuario();
         admin.setNome("Administrador");
         admin.setEmail("admin@biblioteca.com");
-        admin.setSenha(passwordEncoder.encode("admin"));
+        admin.setSenha(passwordEncoder.encode("admin123"));
         admin.setTipoUsuario(Usuario.TipoUsuario.ADMIN);
         admin.setDataCadastro(LocalDate.now());
         admin.setAtivo(true);

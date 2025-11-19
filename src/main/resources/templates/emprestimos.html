@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
     <title>Empréstimos - Sistema de Biblioteca</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="/webjars/bootstrap/5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/webjars/bootstrap-icons/1.11.1/font/bootstrap-icons.css" rel="stylesheet">
 </head>
 <body>
 <div th:replace="~{fragments/navbar :: navbar}"></div>
@@ -13,8 +13,9 @@
 <div class="container mt-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h2>Gerenciar Empréstimos</h2>
-        <button class="btn btn-primary" data-bs-target="#modalNovoEmprestimo" data-bs-toggle="modal">
-            <i class="bi bi-plus-circle"></i> Novo Empréstimo
+        <button aria-label="Novo Empréstimo" class="btn btn-primary" data-bs-target="#modalNovoEmprestimo"
+                data-bs-toggle="modal" title="Novo Empréstimo">
+            <i class="bi bi-plus-circle"></i>
         </button>
     </div>
 
@@ -115,7 +116,8 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">Novo Empréstimo</h5>
-                <button class="btn-close" data-bs-dismiss="modal" type="button"></button>
+                <button aria-label="Fechar" class="btn-close" data-bs-dismiss="modal" title="Fechar"
+                        type="button"></button>
             </div>
             <div class="modal-body">
                 <form id="formNovoEmprestimo">
@@ -138,14 +140,20 @@
                 </form>
             </div>
             <div class="modal-footer">
-                <button class="btn btn-secondary" data-bs-dismiss="modal" type="button">Cancelar</button>
-                <button class="btn btn-primary" onclick="salvarEmprestimo()" type="button">Salvar</button>
+                <button aria-label="Cancelar" class="btn btn-secondary" data-bs-dismiss="modal" title="Cancelar"
+                        type="button">
+                    <i class="bi bi-x"></i>
+                </button>
+                <button aria-label="Salvar" class="btn btn-primary" onclick="salvarEmprestimo()" title="Salvar"
+                        type="button">
+                    <i class="bi bi-save"></i>
+                </button>
             </div>
         </div>
     </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/webjars/bootstrap/5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script>
     function formatarData(dataStr) {
         if (!dataStr) return '-';
@@ -161,6 +169,20 @@
         return badges[status] || status;
     }
 
+    function renderBotaoDevolver(emp) {
+        if (emp.status === 'ATIVO' || emp.status === 'ATRASADO') {
+            return `<button class="btn btn-sm btn-success" onclick="devolverLivro(${emp.idEmprestimo})" title="Devolver" aria-label="Devolver">
+                        <i class="bi bi-check-circle"></i>
+                    </button>`;
+        }
+        return '';
+    }
+
+    function nomeUsuarioComBadge(emp) {
+        const badge = emp.usuarioBloqueadoPorMultas ? ' <span class="badge bg-warning text-dark"><i class="bi bi-exclamation-triangle me-1"></i>Multas</span>' : '';
+        return `${emp.nomeUsuario}${badge}`;
+    }
+
     function carregarTodosEmprestimos() {
         fetch('/api/emprestimos')
             .then(response => response.json())
@@ -172,19 +194,13 @@
                     const tr = document.createElement('tr');
                     tr.innerHTML = `
                             <td>${emp.idEmprestimo}</td>
-                            <td>${emp.nomeUsuario}</td>
+                            <td>${nomeUsuarioComBadge(emp)}</td>
                             <td>${emp.tituloLivro}</td>
                             <td>${formatarData(emp.dataEmprestimo)}</td>
                             <td>${formatarData(emp.dataDevolucaoPrevista)}</td>
                             <td>${formatarData(emp.dataDevolucaoReal)}</td>
                             <td>${getStatusBadge(emp.status)}</td>
-                            <td>
-                                ${emp.status === 'ATIVO' || emp.status === 'ATRASADO' ?
-                        `<button class="btn btn-sm btn-success" onclick="devolverLivro(${emp.idEmprestimo})">
-                                        <i class="bi bi-check-circle"></i> Devolver
-                                    </button>` : ''}
-                            </td>
-                        `;
+                            <td>${renderBotaoDevolver(emp)}</td>`;
                     tbody.appendChild(tr);
                 });
             });
@@ -201,14 +217,14 @@
                     const tr = document.createElement('tr');
                     tr.innerHTML = `
                             <td>${emp.idEmprestimo}</td>
-                            <td>${emp.nomeUsuario}</td>
+                            <td>${nomeUsuarioComBadge(emp)}</td>
                             <td>${emp.tituloLivro}</td>
                             <td>${formatarData(emp.dataEmprestimo)}</td>
                             <td>${formatarData(emp.dataDevolucaoPrevista)}</td>
                             <td>${getStatusBadge(emp.status)}</td>
                             <td>
-                                <button class="btn btn-sm btn-success" onclick="devolverLivro(${emp.idEmprestimo})">
-                                    <i class="bi bi-check-circle"></i> Devolver
+                                <button class="btn btn-sm btn-success" onclick="devolverLivro(${emp.idEmprestimo})" title="Devolver" aria-label="Devolver">
+                                    <i class="bi bi-check-circle"></i>
                                 </button>
                             </td>
                         `;
@@ -228,14 +244,14 @@
                     const tr = document.createElement('tr');
                     tr.innerHTML = `
                             <td>${emp.idEmprestimo}</td>
-                            <td>${emp.nomeUsuario}</td>
+                            <td>${nomeUsuarioComBadge(emp)}</td>
                             <td>${emp.tituloLivro}</td>
                             <td>${formatarData(emp.dataEmprestimo)}</td>
                             <td>${formatarData(emp.dataDevolucaoPrevista)}</td>
                             <td>${getStatusBadge(emp.status)}</td>
                             <td>
-                                <button class="btn btn-sm btn-success" onclick="devolverLivro(${emp.idEmprestimo})">
-                                    <i class="bi bi-check-circle"></i> Devolver
+                                <button class="btn btn-sm btn-success" onclick="devolverLivro(${emp.idEmprestimo})" title="Devolver" aria-label="Devolver">
+                                    <i class="bi bi-check-circle"></i>
                                 </button>
                             </td>
                         `;

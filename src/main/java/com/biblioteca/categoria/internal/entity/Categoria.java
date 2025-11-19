@@ -1,6 +1,7 @@
 package com.biblioteca.categoria.internal.entity;
 
 import com.biblioteca.livro.internal.entity.Livro;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -33,6 +34,7 @@ public class Categoria {
     @Column(columnDefinition = "TEXT")
     private String descricao;
 
+    @JsonIgnore
     @ManyToMany(mappedBy = "categorias")
     private Set<Livro> livros = new HashSet<>();
 }

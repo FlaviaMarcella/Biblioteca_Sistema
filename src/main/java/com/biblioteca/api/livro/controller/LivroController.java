@@ -2,6 +2,7 @@ package com.biblioteca.api.livro.controller;
 
 import com.biblioteca.livro.open.dto.LivroCreateDTO;
 import com.biblioteca.livro.open.dto.LivroDTO;
+import com.biblioteca.livro.open.dto.LivroUpdateDTO;
 import com.biblioteca.livro.open.service.LivroService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -20,26 +21,27 @@ public class LivroController {
 
     @PostMapping
     public ResponseEntity<LivroDTO> criar(@Valid @RequestBody LivroCreateDTO dto) {
-        LivroDTO criado = livroService.criarLivro(dto);
-        return ResponseEntity.status(HttpStatus.CREATED).body(criado);
+        return ResponseEntity.status(HttpStatus.CREATED).body(livroService.criarLivro(dto));
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<LivroDTO> atualizar(@Valid @RequestBody LivroUpdateDTO dto, @PathVariable Long id) {
+        return ResponseEntity.ok(livroService.atualizarLivro(id, dto));
     }
 
     @GetMapping
     public ResponseEntity<List<LivroDTO>> listarTodos() {
-        List<LivroDTO> livros = livroService.listarTodos();
-        return ResponseEntity.ok(livros);
+        return ResponseEntity.ok(livroService.listarTodos());
     }
 
     @GetMapping("/disponiveis")
     public ResponseEntity<List<LivroDTO>> listarDisponiveis() {
-        List<LivroDTO> livros = livroService.listarDisponiveis();
-        return ResponseEntity.ok(livros);
+        return ResponseEntity.ok(livroService.listarDisponiveis());
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<LivroDTO> buscarPorId(@PathVariable Long id) {
-        LivroDTO livro = livroService.buscarPorId(id);
-        return ResponseEntity.ok(livro);
+        return ResponseEntity.ok(livroService.buscarPorId(id));
     }
 
     @DeleteMapping("/{id}")
@@ -49,11 +51,10 @@ public class LivroController {
     }
 
     @PatchMapping("/{id}/quantidade")
-    public ResponseEntity<Void> atualizarQuantidade(
+    public ResponseEntity<LivroDTO> atualizarQuantidade(
             @PathVariable Long id,
             @RequestParam Integer quantidade
     ) {
-        livroService.atualizarQuantidade(id, quantidade);
-        return ResponseEntity.ok().build();
+        return ResponseEntity.ok(livroService.atualizarQuantidade(id, quantidade));
     }
 }

@@ -7,6 +7,7 @@ import com.biblioteca.livro.internal.mapper.LivroMapper;
 import com.biblioteca.livro.internal.repository.LivroRepository;
 import com.biblioteca.livro.open.dto.LivroCreateDTO;
 import com.biblioteca.livro.open.dto.LivroDTO;
+import com.biblioteca.livro.open.dto.LivroUpdateDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,6 +20,7 @@ import java.util.List;
 @Transactional
 public class LivroService {
 
+    public static final String BOOK_NOT_FOUND = "Livro não encontrado";
     private final LivroRepository livroRepository;
     private final CategoriaRepository categoriaRepository;
     private final LivroMapper livroMapper;
@@ -28,7 +30,6 @@ public class LivroService {
         if (livroRepository.findByIsbn(dto.isbn()).isPresent()) {
             throw new IllegalArgumentException("ISBN já cadastrado no sistema");
         }
-
         Livro livro = livroMapper.toEntity(dto);
 
         // Regra de negócio: adicionar categorias ao livro
@@ -39,7 +40,6 @@ public class LivroService {
                 livro.adicionarCategoria(categoria);
             }
         }
-
         Livro salvo = livroRepository.save(livro);
         return livroMapper.toDTO(salvo);
     }
@@ -67,28 +67,47 @@ public class LivroService {
     @Transactional(readOnly = true)
     public LivroDTO buscarPorId(Long id) {
         Livro livro = livroRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Livro não encontrado"));
+                .orElseThrow(() -> new IllegalArgumentException(BOOK_NOT_FOUND));
         return livroMapper.toDTO(livro);
     }
 
     public void deletarLivro(Long id) {
         if (!livroRepository.existsById(id)) {
-            throw new IllegalArgumentException("Livro não encontrado");
+            throw new IllegalArgumentException(BOOK_NOT_FOUND);
         }
         livroRepository.deleteById(id);
     }
 
-    public void atualizarQuantidade(Long id, Integer novaQuantidade) {
+    public LivroDTO atualizarQuantidade(Long id, Integer novaQuantidade) {
         // Regra de negócio: quantidade não pode ser negativa
         if (novaQuantidade < 0) {
             throw new IllegalArgumentException("Quantidade não pode ser negativa");
         }
-
         Livro livro = livroRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Livro não encontrado"));
-
+                .orElseThrow(() -> new IllegalArgumentException(BOOK_NOT_FOUND));
         livro.setQuantidadeDisponivel(novaQuantidade);
         livroRepository.save(livro);
+        return livroMapper.toDTO(livro);
+    }
+
+    public LivroDTO atualizarLivro(Long id, LivroUpdateDTO dto) {
+        Livro livro = livroRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException(BOOK_NOT_FOUND));
+        livro.setTitulo(dto.titulo());
+        livro.setAutor(dto.autor());
+        livro.setQuantidadeDisponivel(dto.quantidadeDisponivel());
+
+        // Atualizar categorias
+        livro.getCategorias().clear();
+        if (dto.idsCategorias() != null && !dto.idsCategorias().isEmpty()) {
+            for (Long idCategoria : dto.idsCategorias()) {
+                Categoria categoria = categoriaRepository.findById(idCategoria)
+                        .orElseThrow(() -> new IllegalArgumentException("Categoria não encontrada: " + idCategoria));
+                livro.adicionarCategoria(categoria);
+            }
+        }
+        livroRepository.save(livro);
+        return livroMapper.toDTO(livro);
     }
 
     @Transactional(readOnly = true)

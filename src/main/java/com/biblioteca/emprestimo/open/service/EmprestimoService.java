@@ -7,12 +7,16 @@ import com.biblioteca.emprestimo.open.dto.EmprestimoCreateDTO;
 import com.biblioteca.emprestimo.open.dto.EmprestimoDTO;
 import com.biblioteca.livro.internal.entity.Livro;
 import com.biblioteca.livro.internal.repository.LivroRepository;
+import com.biblioteca.multa.open.service.MultaCalculoService;
+import com.biblioteca.reserva.internal.entity.Reserva;
+import com.biblioteca.reserva.internal.repository.ReservaRepository;
 import com.biblioteca.usuario.internal.entity.Usuario;
 import com.biblioteca.usuario.internal.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -25,6 +29,8 @@ public class EmprestimoService {
     private final EmprestimoRepository emprestimoRepository;
     private final UsuarioRepository usuarioRepository;
     private final LivroRepository livroRepository;
+    private final ReservaRepository reservaRepository;
+    private final MultaCalculoService multaCalculoService;
     private final EmprestimoMapper emprestimoMapper;
 
     public EmprestimoDTO criarEmprestimo(EmprestimoCreateDTO dto) {
@@ -32,7 +38,7 @@ public class EmprestimoService {
         Usuario usuario = usuarioRepository.findById(dto.idUsuario())
                 .orElseThrow(() -> new IllegalArgumentException("Usuário não encontrado"));
 
-        if (Boolean.FALSE.equals(usuario.getAtivo())) {
+        if (!usuario.isAtivo()) {
             throw new IllegalStateException("Usuário inativo não pode realizar empréstimos");
         }
 
@@ -42,6 +48,34 @@ public class EmprestimoService {
 
         if (livro.getQuantidadeDisponivel() <= 0) {
             throw new IllegalStateException("Livro não disponível para empréstimo");
+        }
+
+        // Regra de negócio: verificar se há reservas ativas para este livro
+        List<Reserva> reservasAtivas = reservaRepository.findReservasAtivasByLivro(livro.getIdLivro());
+
+        if (!reservasAtivas.isEmpty() && livro.getQuantidadeDisponivel() <= 1) {
+            // Se há reservas ativas e restaria 0 exemplares após este empréstimo,
+            // verificar se o usuário atual tem uma reserva ativa para este livro
+            boolean usuarioTemReserva = reservasAtivas.stream()
+                    .anyMatch(r -> r.getUsuario().getIdUsuario().equals(usuario.getIdUsuario()));
+
+            if (!usuarioTemReserva) {
+                throw new IllegalStateException(
+                        "Não é possível realizar o empréstimo. Este livro possui " + reservasAtivas.size() +
+                                " reserva(s) ativa(s) e não há exemplares disponíveis suficientes. " +
+                                "Reserve o livro primeiro ou aguarde a disponibilidade."
+                );
+            }
+        }
+
+        // Regra de negócio: verificar se usuário tem multas pendentes
+        if (multaCalculoService.usuarioTemMultasPendentes(usuario.getIdUsuario())) {
+            BigDecimal totalMultas = multaCalculoService.calcularTotalMultasPendentes(usuario.getIdUsuario());
+            throw new IllegalStateException(
+                    String.format("Usuário possui multas pendentes no valor de R$ %.2f. " +
+                                    "Regularize sua situação para realizar novos empréstimos.",
+                            totalMultas)
+            );
         }
 
         // Regra de negócio: verificar se usuário já tem empréstimos atrasados

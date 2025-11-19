@@ -36,6 +36,16 @@ public class WebController {
         return "emprestimos";
     }
 
+    @GetMapping("/multas")
+    public String multas() {
+        return "multas";
+    }
+
+    @GetMapping("/reservas")
+    public String reservas() {
+        return "reservas";
+    }
+
     @GetMapping("/relatorios")
     public String relatorios() {
         return "relatorios";

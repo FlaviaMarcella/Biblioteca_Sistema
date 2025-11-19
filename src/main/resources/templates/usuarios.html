@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
     <title>Usuários - Sistema de Biblioteca</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="/webjars/bootstrap/5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/webjars/bootstrap-icons/1.11.1/font/bootstrap-icons.css" rel="stylesheet">
 </head>
 <body>
 <div th:replace="~{fragments/navbar :: navbar}"></div>
@@ -13,8 +13,8 @@
 <div class="container mt-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h2>Gerenciar Usuários</h2>
-        <button class="btn btn-primary" data-bs-target="#modalNovoUsuario" data-bs-toggle="modal">
-            <i class="bi bi-plus-circle"></i> Novo Usuário
+        <button aria-label="Novo Usuário" class="btn btn-primary" onclick="abrirModalNovo()" title="Novo Usuário">
+            <i class="bi bi-plus-circle"></i>
         </button>
     </div>
 
@@ -47,11 +47,12 @@
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">Novo Usuário</h5>
+                <h5 class="modal-title" id="modalUsuarioTitulo">Novo Usuário</h5>
                 <button class="btn-close" data-bs-dismiss="modal" type="button"></button>
             </div>
             <div class="modal-body">
                 <form id="formNovoUsuario">
+                    <input id="usuarioId" name="id" type="hidden">
                     <div class="mb-3">
                         <label class="form-label" for="nome" >Nome</label>
                         <input class="form-control" name="nome" id="nome" required type="text">
@@ -60,9 +61,11 @@
                         <label class="form-label" for="email">Email</label>
                         <input class="form-control" name="email" id="email" required type="email">
                     </div>
-                    <div class="mb-3">
+                    <div class="mb-3" id="campoSenha">
                         <label class="form-label" for="senha">Senha</label>
-                        <input class="form-control" name="senha" id="senha" required type="password">
+                        <input class="form-control" id="senha" name="senha" type="password">
+                        <small class="text-muted" id="senhaHint" style="display: none;">Deixe em branco para manter a
+                            senha atual</small>
                     </div>
                     <div class="mb-3">
                         <label class="form-label" for="tipoUsuario">Tipo</label>
@@ -71,98 +74,31 @@
                             <option value="ADMIN">Administrador</option>
                         </select>
                     </div>
+                    <div class="mb-3" id="campoStatus" style="display: none;">
+                        <label class="form-label" for="ativo">Status</label>
+                        <select class="form-select" id="ativo" name="ativo">
+                            <option value="true">Ativo</option>
+                            <option value="false">Inativo</option>
+                        </select>
+                    </div>
                 </form>
             </div>
             <div class="modal-footer">
-                <button class="btn btn-secondary" data-bs-dismiss="modal" type="button">Cancelar</button>
-                <button class="btn btn-primary" onclick="salvarUsuario()" type="button">Salvar</button>
+                <button aria-label="Cancelar" class="btn btn-secondary" data-bs-dismiss="modal" title="Cancelar"
+                        type="button">
+                    <i class="bi bi-x"></i>
+                </button>
+                <button aria-label="Salvar" class="btn btn-primary" id="btnSalvarUsuario" onclick="salvarUsuario()"
+                        title="Salvar" type="button">
+                    <i class="bi bi-save"></i>
+                </button>
             </div>
         </div>
     </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-<script>
-    function carregarUsuarios() {
-        fetch('/api/usuarios')
-            .then(response => response.json())
-            .then(usuarios => {
-                const tbody = document.getElementById('tabelaUsuarios');
-                tbody.innerHTML = '';
-
-                usuarios.forEach(usuario => {
-                    const tr = document.createElement('tr');
-                    tr.innerHTML = `
-                            <td>${usuario.idUsuario}</td>
-                            <td>${usuario.nome}</td>
-                            <td>${usuario.email}</td>
-                            <td><span class="badge bg-info">${usuario.tipoUsuario}</span></td>
-                            <td>${new Date(usuario.dataCadastro).toLocaleDateString('pt-BR')}</td>
-                            <td>${usuario.ativo ? '<span class="badge bg-success">Ativo</span>' : '<span class="badge bg-danger">Inativo</span>'}</td>
-                            <td>
-                                ${usuario.tipoUsuario !== 'ADMIN' && usuario.ativo ?
-                        `<button class="btn btn-sm btn-danger" onclick="inativarUsuario(${usuario.idUsuario})">Inativar</button>` :
-                        ''}
-                            </td>
-                        `;
-                    tbody.appendChild(tr);
-                });
-            })
-            .catch(error => {
-                console.error('Erro:', error);
-                alert('Erro ao carregar usuários');
-            });
-    }
-
-    function salvarUsuario() {
-        const form = document.getElementById('formNovoUsuario');
-        const formData = new FormData(form);
-
-        const usuario = {
-            nome: formData.get('nome'),
-            email: formData.get('email'),
-            senha: formData.get('senha'),
-            tipoUsuario: formData.get('tipoUsuario')
-        };
-
-        fetch('/api/usuarios', {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify(usuario)
-        })
-            .then(response => {
-                if (response.ok) {
-                    alert('Usuário criado com sucesso!');
-                    bootstrap.Modal.getInstance(document.getElementById('modalNovoUsuario')).hide();
-                    form.reset();
-                    carregarUsuarios();
-                } else {
-                    return response.text().then(text => {
-                        throw new Error(text);
-                    });
-                }
-            })
-            .catch(error => {
-                console.error('Erro:', error);
-                alert('Erro ao criar usuário: ' + error.message);
-            });
-    }
-
-    function inativarUsuario(id) {
-        if (confirm('Deseja realmente inativar este usuário?')) {
-            fetch(`/api/usuarios/${id}`, {method: 'DELETE'})
-                .then(response => {
-                    if (response.ok) {
-                        alert('Usuário inativado!');
-                        carregarUsuarios();
-                    }
-                })
-                .catch(error => alert('Erro ao inativar usuário'));
-        }
-    }
-
-    // Carregar ao iniciar
-    carregarUsuarios();
-</script>
+<script src="/webjars/bootstrap/5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/js/utils.js"></script>
+<script src="/js/usuarios.js"></script>
 </body>
 </html>

@@ -13,6 +13,7 @@ public record EmprestimoDTO(
         LocalDate dataEmprestimo,
         LocalDate dataDevolucaoPrevista,
         LocalDate dataDevolucaoReal,
-        Emprestimo.StatusEmprestimo status
+        Emprestimo.StatusEmprestimo status,
+        Boolean usuarioBloqueadoPorMultas
 ) {
 }

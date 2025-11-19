@@ -1,6 +1,7 @@
 package com.biblioteca.livro.internal.entity;
 
 import com.biblioteca.categoria.internal.entity.Categoria;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
@@ -17,7 +18,7 @@ import java.util.Set;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-@EqualsAndHashCode(exclude = "livros")
+@EqualsAndHashCode(exclude = "categorias")
 public class Livro {
 
     @Id
@@ -55,6 +56,12 @@ public class Livro {
     @Column(name = "quantidade_disponivel", nullable = false)
     private Integer quantidadeDisponivel = 0;
 
+    @NotNull(message = "Quantidade total é obrigatória")
+    @Min(value = 0, message = "Quantidade total não pode ser negativa")
+    @Column(name = "quantidade_total", nullable = false)
+    private Integer quantidadeTotal = 0;
+
+    @JsonIgnore
     @ManyToMany
     @JoinTable(
             name = "livro_categoria",

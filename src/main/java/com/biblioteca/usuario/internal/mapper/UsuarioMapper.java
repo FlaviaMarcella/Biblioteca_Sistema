@@ -20,7 +20,8 @@ public class UsuarioMapper {
                 usuario.getEmail(),
                 usuario.getTipoUsuario(),
                 usuario.getDataCadastro(),
-                usuario.getAtivo()
+                usuario.isAtivo(),
+                Boolean.FALSE
         );
     }
 

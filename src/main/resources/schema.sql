@@ -74,11 +74,18 @@ CREATE TABLE IF NOT EXISTS livro
     ano_publicacao INT NOT NULL,
     data_adicao DATE NOT NULL,
     quantidade_disponivel INT NOT NULL DEFAULT 0,
+    quantidade_total INT NOT NULL DEFAULT 0,
     CHECK
 (
     quantidade_disponivel
     >=
     0
+        ),
+    CHECK
+        (
+        quantidade_total
+            >=
+        0
 )
     );
 
@@ -154,8 +161,102 @@ CREATE TABLE IF NOT EXISTS emprestimo
     id_usuario
 ) REFERENCES usuario
 (
+ id_usuario
+    ) ON DELETE CASCADE,
+    FOREIGN KEY
+        (
+         id_livro
+            ) REFERENCES livro
+        (
+         id_livro
+            )
+        ON DELETE CASCADE
+);
+
+-- TABELA MULTA
+CREATE TABLE IF NOT EXISTS multa
+(
+    id_multa
+                   BIGINT
+        AUTO_INCREMENT
+        PRIMARY
+            KEY,
     id_usuario
-) ON DELETE CASCADE,
+                   BIGINT
+                             NOT
+                                 NULL,
+    id_emprestimo
+                   BIGINT,
+    valor
+                   DECIMAL(10,
+                       2)    NOT NULL,
+    data_geracao   DATE      NOT NULL,
+    data_pagamento DATE,
+    status         ENUM
+                       (
+                           'PENDENTE',
+                           'PAGA',
+                           'CANCELADA'
+                           ) NOT NULL DEFAULT 'PENDENTE',
+    observacao     TEXT,
+    FOREIGN KEY
+        (
+         id_usuario
+            ) REFERENCES usuario
+        (
+         id_usuario
+            ) ON DELETE CASCADE,
+    FOREIGN KEY
+        (
+         id_emprestimo
+            ) REFERENCES emprestimo
+        (
+         id_emprestimo
+            )
+        ON DELETE SET NULL
+);
+
+-- TABELA RESERVA
+CREATE TABLE IF NOT EXISTS reserva
+(
+    id_reserva
+        BIGINT
+        AUTO_INCREMENT
+        PRIMARY
+            KEY,
+    id_usuario
+        BIGINT
+                  NOT
+                      NULL,
+    id_livro
+        BIGINT
+                  NOT
+                      NULL,
+    data_reserva
+        DATETIME
+                  NOT
+                      NULL,
+    data_validade
+        DATE
+                  NOT
+                      NULL,
+    data_retirada
+        DATETIME,
+    status
+        ENUM
+            (
+                'ATIVA',
+                'CONCLUIDA',
+                'CANCELADA',
+                'EXPIRADA'
+                ) NOT NULL DEFAULT 'ATIVA',
+    FOREIGN KEY
+        (
+         id_usuario
+            ) REFERENCES usuario
+        (
+         id_usuario
+            ) ON DELETE CASCADE,
     FOREIGN KEY
 (
     id_livro

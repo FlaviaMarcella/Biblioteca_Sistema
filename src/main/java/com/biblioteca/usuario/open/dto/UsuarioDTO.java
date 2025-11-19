@@ -10,7 +10,8 @@ public record UsuarioDTO(
         String email,
         Usuario.TipoUsuario tipoUsuario,
         LocalDate dataCadastro,
-        Boolean ativo
+        Boolean ativo,
+        Boolean bloqueadoPorMultas
 ) {
     // Record já gera construtor, getters, equals, hashCode e toString
 }

@@ -4,6 +4,7 @@ import com.biblioteca.categoria.internal.entity.Categoria;
 import com.biblioteca.livro.internal.entity.Livro;
 import com.biblioteca.livro.open.dto.LivroCreateDTO;
 import com.biblioteca.livro.open.dto.LivroDTO;
+import com.biblioteca.reserva.internal.repository.ReservaRepository;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
@@ -12,6 +13,12 @@ import java.util.stream.Collectors;
 
 @Component
 public class LivroMapper {
+
+    private final ReservaRepository reservaRepository;
+
+    public LivroMapper(ReservaRepository reservaRepository) {
+        this.reservaRepository = reservaRepository;
+    }
 
     public LivroDTO toDTO(Livro livro) {
         if (livro == null) {
@@ -23,6 +30,9 @@ public class LivroMapper {
                 .map(Categoria::getNome)
                 .collect(Collectors.toSet());
 
+        long reservasAtivas = reservaRepository.countReservasAtivasByLivro(livro.getIdLivro());
+        int disponivelParaEmprestimo = Math.max(0, livro.getQuantidadeDisponivel() - (int) reservasAtivas);
+
         return new LivroDTO(
                 livro.getIdLivro(),
                 livro.getTitulo(),
@@ -31,6 +41,9 @@ public class LivroMapper {
                 livro.getAnoPublicacao(),
                 livro.getDataAdicao(),
                 livro.getQuantidadeDisponivel(),
+                livro.getQuantidadeTotal(),
+                disponivelParaEmprestimo,
+                (int) reservasAtivas,
                 nomesCategorias
         );
     }
@@ -46,6 +59,7 @@ public class LivroMapper {
         livro.setIsbn(dto.isbn());
         livro.setAnoPublicacao(dto.anoPublicacao());
         livro.setQuantidadeDisponivel(dto.quantidadeDisponivel());
+        livro.setQuantidadeTotal(dto.quantidadeDisponivel());
         livro.setDataAdicao(LocalDate.now());
 
         return livro;
